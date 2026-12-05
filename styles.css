@@ -1200,3 +1200,6 @@ html, body {
 }
 .note-thumb-wrap { display: flex; flex-direction: column; gap: 4px; }
 .note-remove { align-self: flex-end; border: 0; background: none; color: #c7bca9; font-size: 11px; text-decoration: underline; cursor: pointer; }
+.legal-links { position: fixed; right: 10px; bottom: 4px; z-index: 6; font-size: 10px; color: #8c806e; }
+.legal-links a { color: #a99e8d; text-decoration: none; }
+.legal-links a:hover { color: #e9c777; }

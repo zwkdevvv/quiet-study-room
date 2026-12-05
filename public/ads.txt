@@ -1,0 +1,3 @@
+# ads.txt for Quiet Study Room.
+# After AdSense approval, add the line Google gives you here, for example:
+# google.com, pub-XXXXXXXXXXXXXXXX, DIRECT, f08c47fec0942fa0
