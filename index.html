@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="supabase-url" content="">
+  <meta name="supabase-anon-key" content="">
+  <title>조용한 나만의 공부방 · Quiet Study Room</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="game-root">
+    <div id="phaser-container"></div>
+
+    <!-- Diegetic HUD & Modal Overlay -->
+    <div id="ui-overlay" class="ui-overlay">
+      <!-- Top Bar -->
+      <header id="top-bar" class="top-bar hidden">
+        <div class="top-left">
+          <button id="btn-menu" class="wood-btn icon-btn" type="button" aria-label="Menu">
+            <span class="hamburger-lines"><span></span><span></span><span></span></span>
+          </button>
+          <div class="title-plaque">
+            <div class="plaque-main">조용한 나만의 공부방</div>
+            <div class="plaque-sub" id="subtitle-label">Quiet Study Room</div>
+          </div>
+        </div>
+
+        <!-- Carved Wooden Desk Focus Timer Plaque -->
+        <div id="timer-plaque" class="timer-plaque">
+          <div class="timer-wood-frame">
+            <span id="timer-status-dot" class="status-dot paused"></span>
+            <span id="timer-display" class="timer-digits">30:00</span>
+          </div>
+          <div class="timer-controls">
+            <button id="btn-timer-toggle" class="wood-btn mini-btn" type="button">▶</button>
+            <button id="btn-timer-reset" class="wood-btn mini-btn" type="button">↺</button>
+          </div>
+        </div>
+
+        <!-- Right Cluster: Coins + Camera Controls -->
+        <div class="top-right">
+          <button id="coin-pill" class="coin-pill" type="button">
+            <img src="assets/sprites/coin_pixel.png" alt="coin" class="coin-icon">
+            <span id="coin-count" class="coin-num">10</span>
+          </button>
+          <div class="cam-controls">
+            <button id="btn-zoom-in" class="wood-btn icon-btn" type="button" title="Zoom In">+</button>
+            <button id="btn-zoom-out" class="wood-btn icon-btn" type="button" title="Zoom Out">−</button>
+            <button id="btn-cam-reset" class="wood-btn icon-btn" type="button" title="Reset View">⌂</button>
+            <button id="btn-fullscreen" class="wood-btn icon-btn" type="button" title="Fullscreen">⛶</button>
+          </div>
+        </div>
+      </header>
+
+      <!-- Toast Stack -->
+      <div id="toast-container" class="toast-container"></div>
+
+      <!-- Bottom Action Bar -->
+      <nav id="bottom-bar" class="bottom-bar hidden">
+        <button id="act-study" class="action-btn primary" type="button">
+          <span class="act-icon">📖</span>
+          <span class="act-label" data-i18n="actStudy">공부하기</span>
+        </button>
+        <button id="act-nap" class="action-btn" type="button">
+          <span class="act-icon">💤</span>
+          <span class="act-label" data-i18n="actNap">낮잠</span>
+        </button>
+        <button id="act-pen" class="action-btn" type="button">
+          <span class="act-icon">✒️</span>
+          <span class="act-label" data-i18n="actPen">펜 딸깍</span>
+        </button>
+        <button id="act-page" class="action-btn" type="button">
+          <span class="act-icon">📄</span>
+          <span class="act-label" data-i18n="actPage">페이지 넘기기</span>
+        </button>
+        <button id="act-bathroom" class="action-btn" type="button">
+          <span class="act-icon">🚪</span>
+          <span class="act-label" data-i18n="actBathroom">화장실</span>
+        </button>
+      </nav>
+
+      <!-- Title / Welcome Study Pass Overlay -->
+      <section id="title-screen" class="title-screen">
+        <div class="title-card">
+          <div class="lamp-badge">🪔</div>
+          <h1 class="app-title">조용한 나만의 공부방</h1>
+          <p class="app-subtitle">Quiet Study Room</p>
+          <p id="title-tagline" class="title-tagline">따뜻한 나무 책상과 잔잔한 불빛 아래, 함께 조용히 집중하는 가상 독서실</p>
+
+          <div class="pass-box">
+            <div class="field-row">
+              <label for="input-nickname" id="lbl-nickname">열람증 닉네임</label>
+              <input id="input-nickname" type="text" maxlength="12" autocomplete="off" placeholder="이름 또는 별명">
+            </div>
+
+            <div class="field-row">
+              <span id="lbl-avatar-pick" class="field-label">아바타 선택</span>
+              <div class="avatar-toggle-group">
+                <button id="pick-female" class="avatar-choice active" type="button">
+                  <img src="assets/sprites/avatar_female.png" alt="Female">
+                  <span id="lbl-female">여학생</span>
+                </button>
+                <button id="pick-male" class="avatar-choice" type="button">
+                  <img src="assets/sprites/avatar_male.png" alt="Male">
+                  <span id="lbl-male">남학생</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="title-actions">
+            <button id="btn-start" class="start-btn" type="button">공부방 입장하기</button>
+            <div class="title-sub-actions">
+              <button id="btn-title-sync" class="wood-btn small-pill" type="button">☁️ <span id="lbl-title-sync">계정 동기화</span></button>
+              <button id="btn-title-lang" class="wood-btn small-pill" type="button">EN / 한국어</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Hamburger Drawer -->
+      <aside id="menu-drawer" class="menu-drawer hidden" aria-hidden="true">
+        <div class="drawer-backdrop" id="drawer-backdrop"></div>
+        <div class="drawer-panel">
+          <div class="drawer-header">
+            <div>
+              <div class="drawer-title">조용한 나만의 공부방</div>
+              <div class="drawer-sub" id="drawer-sub">Quiet Study Room</div>
+            </div>
+            <button id="btn-close-menu" class="wood-btn icon-btn" type="button">✕</button>
+          </div>
+
+          <!-- Profile Strip -->
+          <div class="drawer-profile">
+            <img id="drawer-avatar-img" src="assets/sprites/avatar_female.png" alt="Avatar" class="drawer-avatar">
+            <div class="drawer-prof-info">
+              <div id="drawer-prof-name" class="prof-name">다람쥐</div>
+              <div class="prof-meta">
+                <span id="drawer-prof-coins">10 코인</span> · <span id="drawer-booth-status">자유석</span>
+              </div>
+            </div>
+            <button id="btn-switch-profile" class="wood-btn mini-text-btn" type="button">변경</button>
+          </div>
+
+          <button id="menu-account-sync" class="drawer-action-btn sync-strip" type="button">
+            <span>☁️</span>
+            <span id="lbl-menu-sync">계정 동기화</span>
+            <span id="drawer-sync-badge" class="quota-badge">로컬</span>
+          </button>
+
+          <div class="drawer-list">
+            <div class="drawer-row">
+              <span id="lbl-sound">사운드 (BGM &amp; 효과음)</span>
+              <button id="btn-toggle-sound" class="toggle-pill on" type="button">ON</button>
+            </div>
+
+            <div class="drawer-row">
+              <span id="lbl-lang">언어 / Language</span>
+              <button id="btn-toggle-lang" class="toggle-pill" type="button">한국어</button>
+            </div>
+
+            <div class="drawer-row">
+              <span id="lbl-menu-avatar">아바타</span>
+              <div class="segmented">
+                <button id="menu-avatar-f" class="seg-btn active" type="button">여</button>
+                <button id="menu-avatar-m" class="seg-btn" type="button">남</button>
+              </div>
+            </div>
+
+            <hr class="drawer-sep">
+
+            <button id="menu-rent-booth" class="drawer-action-btn" type="button">
+              <span>🪑</span>
+              <span id="lbl-rent-booth">개인 부스 대여하기</span>
+            </button>
+
+            <button id="menu-post-note" class="drawer-action-btn" type="button">
+              <span>📝</span>
+              <span id="lbl-post-note">포스트잇 남기기</span>
+            </button>
+
+            <button id="menu-watch-ad" class="drawer-action-btn highlight" type="button">
+              <span>🎬</span>
+              <span id="lbl-watch-ad">광고 보고 코인 얻기 (+10)</span>
+              <span id="ad-quota-badge" class="quota-badge">5/5</span>
+            </button>
+
+            <button id="menu-shop" class="drawer-action-btn disabled" type="button" disabled>
+              <span>🛍️</span>
+              <span id="lbl-shop">상점</span>
+              <span id="lbl-shop-soon" class="soon-badge">준비 중</span>
+            </button>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Generic Modal Container (Profile Switch, Booth Rent, Booth/Notes Inspector, Ad Player) -->
+      <div id="modal-backdrop" class="modal-backdrop hidden">
+        <div id="modal-card" class="modal-card">
+          <div class="modal-header">
+            <h2 id="modal-title" class="modal-title">Title</h2>
+            <button id="modal-close" class="wood-btn icon-btn" type="button">✕</button>
+          </div>
+          <div id="modal-body" class="modal-body"></div>
+        </div>
+      </div>
+
+      <!-- Center Floating Yellow Sticky Note Card (Typewriter Font) -->
+      <div id="sticky-float-backdrop" class="sticky-float-backdrop hidden">
+        <div id="sticky-float-card" class="sticky-float-card">
+          <div class="sticky-pin"></div>
+          <div id="sticky-float-meta" class="sticky-float-meta"></div>
+          <div id="sticky-float-text" class="sticky-float-text"></div>
+          <button id="sticky-float-close" class="sticky-float-close" type="button">닫기</button>
+        </div>
+      </div>
+
+      <!-- Coin Roll Reward Overlay -->
+      <div id="coin-reward-fx" class="coin-reward-fx hidden">
+        <img src="assets/sprites/coin_pixel.png" alt="coin" class="rolling-coin">
+        <span id="coin-reward-text" class="coin-reward-text">+10</span>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>
